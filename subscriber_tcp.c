@@ -22,7 +22,7 @@ void *conexion_thread(void *arg) {
             printf("Mensaje recibido: %s", buf);
         } 
         else if (n == 0) {
-            printf("\n🔒 Conexión cerrada por el broker.\n");
+            printf("\nConexión cerrada por el broker.\n");
             break;
         } 
         else {
