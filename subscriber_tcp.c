@@ -13,19 +13,33 @@ void *conexion_thread(void *arg) {
     int sockfd = *((int*)arg);
     char buf[TAMANO_BUFFER];
     ssize_t n;
-    while ((n = recv(sockfd, buf, sizeof(buf)-1, 0)) > 0) {
-        buf[n] = '\0';
-        printf("Mensaje recibido: %s", buf);
+
+    while (1) {
+        n = recv(sockfd, buf, sizeof(buf) - 1, 0);
+
+        if (n > 0) {
+            buf[n] = '\0';
+            printf("Mensaje recibido: %s", buf);
+        } 
+        else if (n == 0) {
+            printf("\n🔒 Conexión cerrada por el broker.\n");
+            break;
+        } 
+        else {
+            perror("Error en recv");
+            break;
+        }
     }
-    printf("Conexión cerrada por broker.\n");
+
     return NULL;
 }
 
 int main(int argc, char *argv[]) {
     if (argc < 5) {
-        fprintf(stderr, "Usage: %s <broker_ip> <broker_port> <topic> <subscriber_id>\n", argv[0]);
+        fprintf(stderr, "Uso: %s <broker_ip> <broker_port> <topic> <subscriber_id>\n", argv[0]);
         exit(EXIT_FAILURE);
     }
+
     const char *broker_ip = argv[1];
     int port = atoi(argv[2]);
     const char *topic = argv[3];
@@ -49,8 +63,12 @@ int main(int argc, char *argv[]) {
     send(sockfd, "SUBSCRIBER\n", strlen("SUBSCRIBER\n"), 0);
     char buf[TAMANO_BUFFER];
     ssize_t n = recv(sockfd, buf, sizeof(buf)-1, 0);
-    if (n <= 0) {
-        perror("recv");
+    if (n == 0) {
+        printf("El broker cerró la conexión inesperadamente.\n");
+        close(sockfd);
+        exit(EXIT_FAILURE);
+    } else if (n < 0) {
+        perror("Error en recv");
         close(sockfd);
         exit(EXIT_FAILURE);
     }
@@ -74,8 +92,8 @@ int main(int argc, char *argv[]) {
     char unsub[128];
     snprintf(unsub, sizeof(unsub), "UNSUBSCRIBE %s\n", topic);
     send(sockfd, unsub, strlen(unsub), 0);
-
     close(sockfd);
     pthread_join(tid, NULL);
+    printf("Suscriptor %s desconectado.\n", sub_id);
     return 0;
 }

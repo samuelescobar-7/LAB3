@@ -11,7 +11,7 @@ En este laboratio se implementa un sistema de publicador-suscriptor usando socke
 **gcc -o publisher_tcp publisher_tcp.c**
 **gcc -o subscriber_tcp subscriber_tcp.c -pthread**
 2. Iniciar el broker en una terminal: **./broker_tcp 9000**
-3. Iniciar el numero de suscripotres que se desee en una terminal diferente: **./subscriber_tcp 127.0.0.1 9000 partidoA sub1**Ç
+3. Iniciar el numero de suscripotres que se desee en una terminal diferente: **./subscriber_tcp 127.0.0.1 9000 partidoA sub1**
 4. Iniciar el numeor de publicaadores que se desee en una terminal diferente: **./publisher_tcp 127.0.0.1 9000 partidoA pub1**
 
 # Explicación del codigo:

@@ -109,7 +109,7 @@ void *conexion_broker(void *arg) {
         close(client_fd);
         return NULL;
 
-    } else if (strncmp(buf, "suscriptor", 10) == 0) {
+    } else if (strncmp(buf, "SUBSCRIBER", 10) == 0) {
         char *line_start = strchr(buf, '\n');
         if (line_start) line_start++; 
         else line_start = buf; 
